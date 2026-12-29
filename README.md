@@ -4,7 +4,7 @@ A dependency-free Python TCP connect scanner for Windows, Linux, and macOS. It t
 
 ## Run
 
-Open a terminal in this folder. Use Python 3.10 or newer; Python 3.10 and 3.12 have been tested natively on Linux and Windows. No pip installation or administrator privileges are needed.
+Open a terminal in this folder. Use Python 3.10 or newer; Python 3.10 and 3.12 have been tested natively on Linux, Windows, and macOS 15 Intel. No pip installation or administrator privileges are needed.
 
 ```powershell
 # Windows: check selected local ports
@@ -63,9 +63,9 @@ Expect `OPEN [127.0.0.1]:8765`. Stop the temporary service with Ctrl+C. If 8765 
 python -m unittest discover -s tests -v
 ```
 
-All **15 tests passed** on Windows / Python 3.12.10 on 2026-12-28, including actual IPv4 and IPv6 loopback listeners, CLI JSON output, and a reserved non-listening port. Tests use mocks and temporary loopback sockets, not external hosts. The live checks required permission for localhost connections in the execution environment. The closed-port test uses a 3-second timeout because Windows can take longer than the default 0.5 seconds to return refusal; shorter waits may correctly produce a timed_out result.
+All **15 tests passed** on Windows / Python 3.12.10 on 2026-12-28, including actual IPv4 and IPv6 loopback listeners, CLI JSON output, and an OS-selected port released before probing. Tests use mocks and temporary loopback sockets, not external hosts. The live checks required permission for localhost connections in the execution environment. The closed-port test uses a 3-second timeout because Windows can take longer than the default 0.5 seconds to return refusal; shorter waits may correctly produce a timed_out result.
 
-Native GitHub Actions verification now passes on **Linux and Windows with Python 3.10 and 3.12**: 15 tests per completed combination, with **zero skipped tests**, including real IPv4 and IPv6 listeners and closed-port detection. **macOS native tests are queued without an assigned GitHub runner and remain unverified.** No scanner implementation fixes were needed for the completed runs. See the [platform verification report](VERIFICATION.md) for job links, exact versions, pending results, and testing limits. Other OS releases, distributions, architectures, and Python versions have not been verified.
+Native GitHub Actions verification now passes on **Linux, Windows, and macOS 15 Intel with Python 3.10 and 3.12**: 15 tests per completed combination, with **zero skipped tests**, including real IPv4 and IPv6 listeners and closed-port detection. The original macOS runner acquisition failure was resolved by retrying; a subsequent macOS closed-port fixture failure was fixed by releasing the test socket before probing. No scanner implementation fixes were needed. See the [platform verification report](VERIFICATION.md) for job links, exact versions, the original failure diagnosis, and testing limits. Other OS releases, distributions, architectures, and Python versions have not been verified.
 
 For repeatable verification and a JSON evidence file:
 
