@@ -8,16 +8,16 @@ Open a terminal in this folder. Python 3.15.3 is the recommended interpreter; th
 
 The recommended version is recorded in `.python-version`. On Windows, install it with `winget install --id Python.Python.3.15 --exact --source winget --scope user` and run the scanner with `py -3.15 scan.py --help`. On macOS, use the [official Python 3.15.3 installer](https://www.python.org/downloads/release/python-3153/) and check `python3.15 --version`. For Linux, follow the [official Unix installation guide](https://docs.python.org/3.15/using/unix.html) for a separate Python 3.15 installation; keep the operating system's Python intact. Use `python3.15 scan.py --help` on macOS or Linux.
 
-GitHub Actions installs Python 3.15 on its Windows, Linux, and macOS Intel runners and runs the full suite alongside the existing Python 3.10/3.12 checks. This does not install Python on other personal computers. Historical test results below apply to their recorded versions; newer results are available in the workflow runs.
+GitHub Actions installs Python 3.15 on its Windows, Linux, and macOS Intel runners and runs the full suite alongside the existing Python 3.10/3.12 checks. This does not install Python on other personal computers. The latest verified main-branch results are summarized below and recorded in the [platform verification report](VERIFICATION.md).
 
 ```powershell
 # Windows: check selected local ports
-py -3 scan.py 127.0.0.1 --ports 22,80,443,8000-8010
+py -3.15 scan.py 127.0.0.1 --ports 22,80,443,8000-8010
 ```
 
 ```sh
 # Linux/macOS
-python3 scan.py 127.0.0.1 --ports 22,80,443,8000-8010
+python3.15 scan.py 127.0.0.1 --ports 22,80,443,8000-8010
 ```
 
 With no arguments, the target is `127.0.0.1` and the port range is `1-1024`. To use a hostname, replace the address with a host within your authorized scope. Every unique address resolved for the hostname is tested; use an explicit IP or `--family ipv4` / `--family ipv6` to restrict it. DNS resolution occurs once before connections begin; OS DNS timing is outside the per-connection timeout.
@@ -29,7 +29,7 @@ python scan.py 127.0.0.1 --ports 8000-8010 --timeout 1 --workers 8
 python scan.py 127.0.0.1 --ports 8000-8010 --json > report.json
 ```
 
-Replace `python` with `py -3` or `python3` as appropriate. The timeout applies to each connection; concurrency defaults to 16 and is limited to 64. Press Ctrl+C to interrupt; in-flight connections may finish before the program exits. Only a completed scan produces a report.
+For the recommended Python 3.15 interpreter, replace `python` with `py -3.15` on Windows or `python3.15` on Linux/macOS. The timeout applies to each connection; concurrency defaults to 16 and is limited to 64. Press Ctrl+C to interrupt; in-flight connections may finish before the program exits. Only a completed scan produces a report.
 
 ## Understand results
 
@@ -67,9 +67,11 @@ Expect `OPEN [127.0.0.1]:8765`. Stop the temporary service with Ctrl+C. If 8765 
 python -m unittest discover -s tests -v
 ```
 
-All **15 tests passed** on Windows / Python 3.12.10 on 2026-12-28, including actual IPv4 and IPv6 loopback listeners, CLI JSON output, and an OS-selected port released before probing. Tests use mocks and temporary loopback sockets, not external hosts. The live checks required permission for localhost connections in the execution environment. The closed-port test uses a 3-second timeout because Windows can take longer than the default 0.5 seconds to return refusal; shorter waits may correctly produce a timed_out result.
+The latest [main-branch CI run 52456994614](https://github.com/starage100-lang/open-port-scanner/actions/runs/52456994614) passed on 2026-12-28 (America/Chicago), after merging the Python upgrade in PR #2. Tested commit: `69de0394ecb0cac3e277cb1f1cfd56fd5ced66cb`. **All nine combinations passed: 135 test executions, zero failures, zero errors, and zero skips.** The matrix covers Linux, Windows, and macOS 15 Intel with Python 3.10, 3.12, and **3.15.3**; Python 3.15 resolved to 3.15.3 on all three operating systems. Each job also passed CLI help and uploaded its JSON test evidence.
 
-Native GitHub Actions verification now passes on **Linux, Windows, and macOS 15 Intel with Python 3.10 and 3.12**: 15 tests per completed combination, with **zero skipped tests**, including real IPv4 and IPv6 listeners and closed-port detection. The original macOS runner acquisition failure was resolved by retrying; a subsequent macOS closed-port fixture failure was fixed by releasing the test socket before probing. No scanner implementation fixes were needed. See the [platform verification report](VERIFICATION.md) for job links, exact versions, the original failure diagnosis, and testing limits. Other OS releases, distributions, architectures, and Python versions have not been verified.
+The GitHub action tooling uses **Node.js 24**: checkout v7.0.1, setup-python v7.1.0, and upload-artifact v7.0.2, each pinned to its release commit in the workflow. No Node.js 20 deprecation warning appeared in any of the nine job logs. The scanner itself runs in Python.
+
+Tests use mocks and temporary loopback sockets, including actual IPv4 and IPv6 listeners, CLI JSON output, and an OS-selected port released before probing. They do not scan external hosts. The closed-port test allows 3 seconds because Windows may take longer to report refusal. See the [platform verification report](VERIFICATION.md) for exact Python versions, individual job links, the earlier macOS test correction, and testing limits. Other OS releases, architectures, and Python versions have not been verified.
 
 For repeatable verification and a JSON evidence file:
 
