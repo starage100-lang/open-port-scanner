@@ -72,10 +72,12 @@ class ProbeTests(unittest.TestCase):
 
 class IntegrationTests(unittest.TestCase):
     def test_real_closed_port(self):
-        # Reserve an OS-selected port without listening, avoiding guesses about unused ports.
+        # Select an OS-assigned port, then release it before connecting. On macOS,
+        # a bound, non-listening socket can drop connections instead of refusing them.
         with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as reserved:
             reserved.bind(('127.0.0.1',0))
-            report=scan.scan_host('127.0.0.1',[reserved.getsockname()[1]],timeout=3)
+            port = reserved.getsockname()[1]
+        report=scan.scan_host('127.0.0.1',[port],timeout=3)
         self.assertEqual(report['summary']['closed'],1,report)
 
     def test_real_ipv4_listener_json_cli(self):
