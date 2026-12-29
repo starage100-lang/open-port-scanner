@@ -4,7 +4,7 @@ A dependency-free Python TCP connect scanner for Windows, Linux, and macOS. It t
 
 ## Run
 
-Open a terminal in this folder. Use Python 3.10 or newer (tested locally with Python 3.12.10 on Windows). No pip installation or administrator privileges are needed.
+Open a terminal in this folder. Use Python 3.10 or newer; Python 3.10 and 3.12 have been tested natively on Linux and Windows. No pip installation or administrator privileges are needed.
 
 ```powershell
 # Windows: check selected local ports
@@ -65,6 +65,14 @@ python -m unittest discover -s tests -v
 
 All **15 tests passed** on Windows / Python 3.12.10 on 2026-12-28, including actual IPv4 and IPv6 loopback listeners, CLI JSON output, and a reserved non-listening port. Tests use mocks and temporary loopback sockets, not external hosts. The live checks required permission for localhost connections in the execution environment. The closed-port test uses a 3-second timeout because Windows can take longer than the default 0.5 seconds to return refusal; shorter waits may correctly produce a timed_out result.
 
-Linux and macOS use portable Python socket APIs but are not yet tested on native hosts in this delivery; no native certification is claimed. Python versions other than 3.12 are untested.
+Native GitHub Actions verification now passes on **Linux and Windows with Python 3.10 and 3.12**: 15 tests per completed combination, with **zero skipped tests**, including real IPv4 and IPv6 listeners and closed-port detection. **macOS native tests are queued without an assigned GitHub runner and remain unverified.** No scanner implementation fixes were needed for the completed runs. See the [platform verification report](VERIFICATION.md) for job links, exact versions, pending results, and testing limits. Other OS releases, distributions, architectures, and Python versions have not been verified.
+
+For repeatable verification and a JSON evidence file:
+
+```text
+python tools/run_tests.py --require-no-skips
+```
+
+The [compatibility workflow](.github/workflows/compatibility.yml) runs these checks on future code changes. The workflow intentionally ignores documentation-only commits.
 
 The reference files from `C:/Users/stara/Desktop/UltronProjects/Python/OpenPortScanner/` are preserved in `originals/`; the Desktop folder was not changed. The research JSON and backups were not used as instructions or verification evidence. The new CLI uses `--ports` rather than the reference's positional start/end arguments. The callable `scan_ports(host, (start, end))` is retained, but invalid/reversed ranges now raise `ValueError` rather than silently returning an empty list. No license is assigned to the reference material.
