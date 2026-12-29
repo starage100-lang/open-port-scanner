@@ -4,7 +4,11 @@ A dependency-free Python TCP connect scanner for Windows, Linux, and macOS. It t
 
 ## Run
 
-Open a terminal in this folder. Use Python 3.10 or newer; Python 3.10 and 3.12 have been tested natively on Linux, Windows, and macOS 15 Intel. No pip installation or administrator privileges are needed.
+Open a terminal in this folder. Python 3.15.3 is the recommended interpreter; the code remains compatible with Python 3.10 or newer. No pip installation or administrator privileges are needed to run the scanner.
+
+The recommended version is recorded in `.python-version`. On Windows, install it with `winget install --id Python.Python.3.15 --exact --source winget --scope user` and run the scanner with `py -3.15 scan.py --help`. On macOS, use the [official Python 3.15.3 installer](https://www.python.org/downloads/release/python-3153/) and check `python3.15 --version`. For Linux, follow the [official Unix installation guide](https://docs.python.org/3.15/using/unix.html) for a separate Python 3.15 installation; keep the operating system's Python intact. Use `python3.15 scan.py --help` on macOS or Linux.
+
+GitHub Actions installs Python 3.15 on its Windows, Linux, and macOS Intel runners and runs the full suite alongside the existing Python 3.10/3.12 checks. This does not install Python on other personal computers. Historical test results below apply to their recorded versions; newer results are available in the workflow runs.
 
 ```powershell
 # Windows: check selected local ports
